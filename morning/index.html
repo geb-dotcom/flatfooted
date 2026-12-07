@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Morning Toe Flow</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one phone-width column you scroll with a thumb in bed. Three drawn moves, then one filled block at the bottom for the win and the waitlist. Tokens match app-mockup.html so the freebie looks like the plan. */
+:root{
+  --bg:#e9eef2; --panel:#ffffff; --ink:#12222e; --muted:#5a6b78; --line:#d5dee5;
+  --court:#1565c0; --court-soft:#e3eefb; --on-court:#ffffff;
+  --win:#1b7f4d; --win-soft:#e0f3e8; --warn:#a15c00; --warn-soft:#fbeed6;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0a1117; --panel:#16222b; --ink:#e8eff4; --muted:#9db0bd; --line:#2a3a46;
+  --court:#6fb1ff; --court-soft:#17304d; --on-court:#0a1117;
+  --win:#5fd093; --win-soft:#153526; --warn:#f0b458; --warn-soft:#3a2c12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a1117; --panel:#16222b; --ink:#e8eff4; --muted:#9db0bd; --line:#2a3a46;
+  --court:#6fb1ff; --court-soft:#17304d; --on-court:#0a1117;
+  --win:#5fd093; --win-soft:#153526; --warn:#f0b458; --warn-soft:#3a2c12; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-block:16px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.col{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,p,ul{margin:0}
+h1{font-family:var(--display);font-weight:700;font-size:40px;line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
+h2{font-family:var(--display);font-weight:700;font-size:27px;line-height:1.1;text-wrap:balance}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;color:var(--court)}
+.muted{color:var(--muted)}
+
+.demo-note{font-size:12.5px;color:var(--warn);background:var(--warn-soft);border-radius:10px;padding:8px 12px}
+
+.top{display:flex;flex-direction:column;gap:14px}
+.top .lead{font-size:18px;color:var(--muted)}
+.top .lead b{color:var(--ink);font-weight:600}
+
+.art{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;max-width:100%}
+.art svg{display:block;width:100%;height:auto}
+
+.move{display:flex;flex-direction:column;gap:14px}
+.move .text{display:flex;flex-direction:column;gap:6px}
+.move .how{font-size:17px}
+.meta{font-size:13px;color:var(--muted);font-weight:500}
+
+button{font:inherit;color:inherit;cursor:pointer}
+.tick{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;
+  background:var(--panel);border:1.5px solid var(--line);border-radius:999px;font-weight:600}
+.tick svg{width:18px;height:18px;display:none}
+.tick[aria-pressed="true"]{background:var(--win-soft);border-color:var(--win);color:var(--win)}
+.tick[aria-pressed="true"] svg{display:block}
+.tick:focus-visible,.feel button:focus-visible,.join:focus-visible{outline:3px solid var(--court);outline-offset:3px}
+
+.finish{display:flex;flex-direction:column;gap:14px;padding-top:28px;border-top:1px solid var(--line)}
+.dots{display:flex;gap:6px;align-items:center}
+.dots i{width:34px;height:6px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--win)}
+.dots span{font-size:13px;color:var(--muted);font-weight:500;margin-left:6px;font-variant-numeric:tabular-nums}
+.finish.won h2{color:var(--win)}
+.feel{display:flex;flex-direction:column;gap:10px}
+.feel .row{display:flex;flex-wrap:wrap;gap:8px}
+.feel button{min-height:46px;padding:0 16px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;font-weight:500}
+.feel button[aria-pressed="true"]{border-color:var(--court);background:var(--court-soft);color:var(--court)}
+.reply{font-weight:500}
+
+.plan{background:var(--court);color:var(--on-court);border-radius:24px;padding:26px 22px;display:flex;flex-direction:column;gap:16px}
+.plan .eyebrow{color:var(--on-court);opacity:.8}
+.plan ul{padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.plan .perks{font-size:14.5px;opacity:.92}
+.onlist{font-weight:600;background:rgba(255,255,255,.14);border-radius:12px;padding:10px 14px}
+.join{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;
+  background:var(--on-court);color:var(--court);font-family:var(--display);font-weight:700;font-size:18px;text-decoration:none}
+.plan .join:focus-visible{outline-color:var(--on-court)}
+.join.small{min-height:44px;font-size:15px;background:transparent;color:var(--on-court);border:1.5px solid var(--on-court)}
+.foot{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+
+/* drawing */
+.ln{fill:var(--panel);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.arch{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.blanket{fill:var(--court-soft);stroke:var(--court);stroke-width:2.5}
+.fold{fill:none;stroke:var(--court);stroke-width:2;stroke-linecap:round;opacity:.55}
+.cue{fill:none;stroke:var(--court);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.sun{fill:var(--warn-soft);stroke:var(--warn);stroke-width:2.5}
+.chip{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.chip-t{fill:var(--ink);font-family:var(--display);font-weight:700;font-size:15px}
+.toe,.toes,.foot-g{transform-box:fill-box;transform-origin:center}
+
+@keyframes tap{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+@keyframes pedal{0%,100%{transform:translateY(6px)}50%{transform:translateY(-6px)}}
+@keyframes orbit{from{transform:rotate(0deg) translateX(5px) rotate(0deg)}to{transform:rotate(360deg) translateX(5px) rotate(-360deg)}}
+.piano .toe{animation:tap 1.8s ease-in-out infinite;animation-delay:calc(var(--i) * .11s)}
+.gas .L .toes{animation:pedal 3.2s ease-in-out infinite}
+.gas .R .toes{animation:pedal 3.2s ease-in-out infinite;animation-delay:-1.6s}
+.stir .foot-g{animation:orbit 3.4s linear infinite}
+.stir .R{animation-direction:reverse}
+@media (prefers-reduced-motion: reduce){
+  .piano .toe,.gas .toes,.stir .foot-g{animation:none}
+  .gas .L .toes{transform:translateY(6px)} .gas .R .toes{transform:translateY(-6px)}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1 L9,5 L1,9" class="cue"></path>
+    </marker>
+  </defs>
+</svg>
+
+<main class="col">
+  <header class="top">
+    <span class="eyebrow">Flat Footed Physio · free</span>
+    <h1>Morning Toe Flow</h1>
+    <p class="lead"><b>Don't stand up yet.</b> Two minutes under the covers, before your feet touch the floor.</p>
+    <div class="art" data-art="hero" role="img" aria-label="Two feet poking out from under a blanket as the sun comes up"></div>
+    <p class="meta">3 moves · about 2 minutes · nothing to grab, nothing to watch</p>
+  </header>
+
+  <section class="move" aria-labelledby="m1">
+    <div class="art" data-art="piano" role="img" aria-label="Toes on both feet tapping one after another"></div>
+    <div class="text">
+      <span class="eyebrow">Move 1 of 3</span>
+      <h2 id="m1">Piano Toes</h2>
+      <p class="how">Wiggle your toes like you're playing piano keys. Both feet, slow and loose.</p>
+      <p class="meta">About 30 seconds</p>
+    </div>
+    <button class="tick" id="tick-1" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Mark done</span></button>
+  </section>
+
+  <section class="move" aria-labelledby="m2">
+    <div class="art" data-art="gas" role="img" aria-label="One foot curls its toes down while the other lifts its toes up"></div>
+    <div class="text">
+      <span class="eyebrow">Move 2 of 3</span>
+      <h2 id="m2">Gas and Brake</h2>
+      <p class="how">One foot curls its toes down. The other lifts its toes up. Then swap, back and forth.</p>
+      <p class="meta">About 45 seconds</p>
+    </div>
+    <button class="tick" id="tick-2" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Mark done</span></button>
+  </section>
+
+  <section class="move" aria-labelledby="m3">
+    <div class="art" data-art="stir" role="img" aria-label="Both ankles circling, each in the opposite direction"></div>
+    <div class="text">
+      <span class="eyebrow">Move 3 of 3</span>
+      <h2 id="m3">Stir the Soup</h2>
+      <p class="how">Circle both ankles, one each way. Halfway through, switch directions.</p>
+      <p class="meta">About 45 seconds</p>
+    </div>
+    <button class="tick" id="tick-3" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Mark done</span></button>
+  </section>
+
+  <section class="finish" id="finish" aria-live="polite">
+    <div class="dots" id="dots"><i></i><i></i><i></i><span id="count">0 of 3 done</span></div>
+    <h2 id="fin-title">Three moves, then stand up.</h2>
+    <p class="muted" id="fin-lead">Mark each move done as you go.</p>
+    <div class="feel" id="feel" hidden>
+      <div class="row">
+        <button type="button" id="feel-easier" aria-pressed="false" data-reply="Good. That's one morning in the bank. Same flow tomorrow.">Easier</button>
+        <button type="button" id="feel-same" aria-pressed="false" data-reply="Fair. One morning is a start. Same flow tomorrow.">About the same</button>
+        <button type="button" id="feel-rough" aria-pressed="false" data-reply="Thanks for saying so. One morning is a start. Try it again tomorrow.">Still rough</button>
+      </div>
+      <p class="reply" id="reply"></p>
+    </div>
+  </section>
+
+  <section class="plan" aria-labelledby="plan-h">
+    <span class="eyebrow">The full plan</span>
+    <h2 id="plan-h">This was one morning. The plan covers your whole week.</h2>
+    <ul>
+      <li>What to do right before you play</li>
+      <li>What to do after</li>
+      <li>What to do on your days off</li>
+    </ul>
+    <p class="perks"><b>On the waitlist you get:</b></p>
+    <ul class="perks">
+      <li>first access when it opens</li>
+      <li>$49 founding price (it'll be $97), yours for life</li>
+    </ul>
+    <p class="onlist" id="onlist">Gave me your email in the DM? You're already on the list. Nothing else to do.</p>
+    <a class="join" id="join" href="https://flatfootedphysio.systeme.io/plan" target="_blank" rel="noopener">Join the waitlist</a>
+  </section>
+
+  <footer class="foot">
+    <p>For education. Not medical advice.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  // toes listed left to right across both feet: [x, y, r]
+  var L=[[80,70,6],[90,61,6.5],[102,55,7],[116,53,8],[133,58,11]];
+  var R=[[187,58,11],[204,53,8],[218,55,7],[230,61,6.5],[240,70,6]];
+  function toes(list,start){
+    return list.map(function(t,i){
+      return '<circle class="ln toe" style="--i:'+(start+i)+'" cx="'+t[0]+'" cy="'+t[1]+'" r="'+t[2]+'"></circle>';
+    }).join('');
+  }
+  function foot(side){
+    var left=side==='L', cx=left?110:210;
+    var arch=left?'M126,96 C118,108 118,122 124,134':'M194,96 C202,108 202,122 196,134';
+    return '<g class="foot-g '+side+'"><g class="toes">'+toes(left?L:R,left?0:5)+'</g>'+
+      '<ellipse class="ln" cx="'+cx+'" cy="112" rx="30" ry="44"></ellipse>'+
+      '<path class="arch" d="'+arch+'"></path></g>';
+  }
+  var blanket='<path class="blanket" d="M-4,132 C56,114 104,146 160,130 C216,114 268,142 324,126 L324,196 L-4,196 Z"></path>'+
+    '<path class="fold" d="M34,158 C70,148 96,166 130,158"></path><path class="fold" d="M196,160 C226,150 258,168 292,156"></path>';
+  var extra={
+    hero:'<circle class="sun" cx="268" cy="118" r="36"></circle>'+
+         '<rect class="chip" x="16" y="16" width="78" height="30" rx="15"></rect><text class="chip-t" x="55" y="36" text-anchor="middle">6:42 am</text>',
+    piano:'<path class="cue" d="M84,34 v-10 M110,28 v-10 M136,32 v-10 M184,32 v-10 M210,28 v-10 M236,34 v-10"></path>',
+    gas:'<path class="cue" marker-end="url(#ah)" d="M52,44 V82"></path><path class="cue" marker-end="url(#ah)" d="M268,82 V44"></path>',
+    stir:'<path class="cue" marker-end="url(#ah)" d="M76,36 A40,22 0 0 1 144,36"></path><path class="cue" marker-end="url(#ah)" d="M244,36 A40,22 0 0 0 176,36"></path>'
+  };
+  document.querySelectorAll('[data-art]').forEach(function(el){
+    var k=el.getAttribute('data-art');
+    var behind=k==='hero'?extra.hero:'';
+    var front=k==='hero'?'':extra[k];
+    el.innerHTML='<svg class="'+k+'" viewBox="0 0 320 190" aria-hidden="true">'+behind+foot('L')+foot('R')+blanket+front+'</svg>';
+  });
+
+  var ticks=[].slice.call(document.querySelectorAll('.tick'));
+  var dots=[].slice.call(document.querySelectorAll('#dots i'));
+  var fin=document.getElementById('finish'), title=document.getElementById('fin-title'),
+      lead=document.getElementById('fin-lead'), count=document.getElementById('count'),
+      feel=document.getElementById('feel'), reply=document.getElementById('reply');
+  function refresh(){
+    var n=0;
+    ticks.forEach(function(b,i){var on=b.getAttribute('aria-pressed')==='true'; if(on)n++; });
+    dots.forEach(function(d,i){d.classList.toggle('on',i<n);});
+    count.textContent=n+' of 3 done';
+    var all=n===ticks.length;
+    fin.classList.toggle('won',all);
+    title.textContent=all?"That's your flow. Now stand up.":"Three moves, then stand up.";
+    lead.textContent=all?"Take your first steps. How do they feel?":"Mark each move done as you go.";
+    feel.hidden=!all;
+  }
+  ticks.forEach(function(b){
+    b.addEventListener('click',function(){
+      var on=b.getAttribute('aria-pressed')==='true';
+      b.setAttribute('aria-pressed',String(!on));
+      b.querySelector('span').textContent=on?'Mark done':'Done';
+      refresh();
+    });
+  });
+  var feels=[].slice.call(feel.querySelectorAll('button'));
+  feels.forEach(function(b){
+    b.addEventListener('click',function(){
+      feels.forEach(function(o){o.setAttribute('aria-pressed',String(o===b));});
+      reply.textContent=b.getAttribute('data-reply');
+    });
+  });
+  refresh();
+  var q='';try{q=window.location.search||'';}catch(e){}
+  var fromDm=/[?&]from=dm\b/.test(q);
+  var onlist=document.getElementById('onlist'), join=document.getElementById('join');
+  if(fromDm){ join.classList.add('small'); join.textContent='Skipped the email? Join here'; }
+  else { onlist.hidden=true; }
+})();
+</script>
+</body>
+</html>
